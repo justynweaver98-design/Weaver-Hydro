@@ -67,6 +67,10 @@ menu.addEventListener('click', () => {
   menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 });
 navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+const header = menu.closest('.site-header');
+header.addEventListener('focusout', event => {
+  if (event.relatedTarget && !header.contains(event.relatedTarget)) closeMenu();
+});
 document.addEventListener('click', event => {
   if (!event.target.closest('.site-header')) closeMenu();
 });
@@ -76,7 +80,7 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
-window.matchMedia('(min-width: 941px)').addEventListener('change', event => {
+window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
   if (event.matches) closeMenu();
 });
 
@@ -96,7 +100,9 @@ if (lightbox) {
     lightbox.querySelector('#lightbox-caption').textContent = item.dataset.caption;
     lightbox.querySelectorAll('.lightbox-controls button').forEach(button => button.disabled = items.length < 2);
   };
-  galleryItems.forEach(item => item.addEventListener('click', () => {
+  galleryItems.forEach(item => item.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || typeof lightbox.showModal !== 'function') return;
+    event.preventDefault();
     showPhoto(visibleItems().indexOf(item));
     lightbox.showModal();
     document.body.style.overflow = 'hidden';
