@@ -80,9 +80,7 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
-window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
-  if (event.matches) closeMenu();
-});
+window.matchMedia('(max-width: 56.25rem)').addEventListener('change', closeMenu);
 
 const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
 const lightbox = document.querySelector('#lightbox');
@@ -131,6 +129,8 @@ if (form) {
   const phone = form.querySelector('#phone');
   const preference = form.querySelector('#preferred');
   const submit = form.querySelector('#submit-estimate');
+  const submitContent = Array.from(submit.childNodes);
+  const back = form.querySelector('[data-back]');
   let step = 0;
   let sending = false;
   const service = form.querySelector('#service');
@@ -188,7 +188,7 @@ if (form) {
   form.querySelector('[data-next]').addEventListener('click', () => {
     if (validatePanel(panels[0])) { status.textContent = ''; showStep(1); }
   });
-  form.querySelector('[data-back]').addEventListener('click', () => {
+  back.addEventListener('click', () => {
     status.textContent = '';
     showStep(0);
   });
@@ -208,6 +208,7 @@ if (form) {
       }
     }
     sending = true;
+    back.disabled = true;
     submit.disabled = true;
     submit.textContent = 'Submitting…';
     status.textContent = '';
@@ -221,7 +222,7 @@ if (form) {
       const success = document.querySelector('#form-success');
       success.hidden = false;
       success.focus({ preventScroll: true });
-      success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      success.scrollIntoView({ block: 'center' });
     } catch (error) {
       status.replaceChildren();
       status.append('We couldn’t confirm your request. Your details are still here. Please try again, or call ');
@@ -232,8 +233,10 @@ if (form) {
       status.append(phone, '.');
     } finally {
       sending = false;
+      back.disabled = false;
       submit.disabled = false;
-      submit.textContent = 'Submit estimate request →';
+      submit.replaceChildren(...submitContent);
+      if (status.textContent) status.scrollIntoView({ block: 'nearest' });
     }
   });
   showStep(0, false);
